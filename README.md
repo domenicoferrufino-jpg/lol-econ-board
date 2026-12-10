@@ -30,7 +30,7 @@
 
 ## 下载
 
-去 [Releases](../../releases) 下 `对位经济看板v6.33.zip`，解压双击 `经济看板app.exe` 就行。
+去 [Releases](../../releases) 下 `v6.33.zip`，解压双击 `经济看板app.exe` 就行。
 
 不需要装 Python，不需要管理员权限。
 
