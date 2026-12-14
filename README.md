@@ -1,4 +1,4 @@
-# 对位经济看板
+﻿# 对位经济看板
 
 一个盖在《英雄联盟》上的小面板，实时告诉你**每条线领先还是落后、差多少金币**。
 
@@ -30,7 +30,7 @@
 
 ## 下载
 
-去 [Releases](../../releases) 下 `v6.33.zip`，解压双击 `经济看板app.exe` 就行。
+去 [Releases](../../releases) 下 `v6.38.zip`，解压双击 `经济看板app.exe` 就行。
 
 不需要装 Python，不需要管理员权限。
 
@@ -59,12 +59,14 @@
 
 | 键 | 作用 |
 |---|---|
-| `Alt` | 记录自己交了闪现（90 秒） |
-| `Shift` | 记录自己交了大招 |
+| `Ctrl+1..5` | 记录对面**闪现**（1上 2野 3中 4下 5辅） |
+| `Ctrl+Shift+1..5` | 记录对面**大招** |
 | `F7` | 锁定 / 解锁穿透 |
-| `F6` | 显示 / 隐藏面板 |
-| `Ctrl+Alt+M` | 语音播报当前经济 |
+| `F6` | 显示 / 隐藏面板（再按回来） |
 | `F8` | 手动框选聊天识别区 |
+| `Ctrl+Alt+B` | 复制当前文案到剪贴板 |
+| `Ctrl+Alt+M` | 语音播报开关 |
+| `Ctrl+Alt+R` | 清空大招计时 |
 
 ## 原理
 
@@ -84,7 +86,7 @@ https://127.0.0.1:2999/liveclientdata/allgamedata
 
 ## 防伪
 
-v6.33 的构建标识是 `LF-20261210-C1N8`。它写在四个地方：
+v6.38 的构建标识是 `LF-20261212-H3T7`。它写在四个地方：
 
 1. 右键菜单第一行
 2. 诊断信息里
@@ -94,9 +96,46 @@ v6.33 的构建标识是 `LF-20261210-C1N8`。它写在四个地方：
 SHA256：
 
 ```
-B37151E350D04032DCA11C438CA55C98C0DE75A70E2E4E2F083B1A0B11F9B9DD
+C7765E93E718F4CFC572468510509C689FC6F1B9AAEB8A16DFFAD9BF1D3B166F
 ```
 
 ## 许可
 
 MIT，随便改随便发，别拿去卖。
+
+---
+
+## 源码
+
+这个仓库里就是源码本身，**没有编译好的二进制**（exe 在 Releases 里）：
+
+| 文件 | 是什么 |
+|---|---|
+| econ_board.py | 全部逻辑，单文件 2500 行，Tkinter + Win32 + RapidOCR |
+| item_prices.json | 863 件装备价格（从 Riot Data Dragon 拉下来的） |
+| item_haste.json | 225 件带技能急速的装备表 |
+| ult_cd.json | 173 个英雄的大招基础冷却（三档） |
+| oice/ | 快捷播报音（队列提醒） |
+
+### 自己跑
+
+`ash
+pip install rapidocr onnxruntime pillow
+python econ_board.py
+`
+
+要打成 exe（Windows）：
+
+`ash
+pyinstaller --noconfirm --windowed --name "经济看板app" ^
+  --add-data "voice;voice" --add-data "ult_cd.json;." ^
+  --add-data "item_prices.json;." --add-data "item_haste.json;." ^
+  --collect-all onnxruntime --collect-all rapidocr ^
+  econ_board.py
+`
+
+### 代码里最值得看的三段
+
+1. _refresh() —— 每 2 秒拉一次 `127.0.0.1:2999/liveclientdata/allgamedata`，按 position 把两边配成对位
+2. parse_chat_ping() —— 从游戏聊天框的中文句子反推「哪一路在报技能」
+3. cd_with_haste(base, haste) —— `base * 100 / (100 + haste)`，装备急速对冷却的影响
